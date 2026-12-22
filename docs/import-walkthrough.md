@@ -14,6 +14,14 @@ reviewer checks the amount before approving the record for import.
 The source reference matters because a plausible-looking number can
 still be wrong. It gives the reviewer a specific place to check.
 
+## Example: Excel import review
+
+![Compliance import review showing three records with missing information and five requiring correction](../smart-import-compliance-review.png)
+
+*Smart Import classified eight compliance records during Excel import review.
+Three had missing information and five required correction. Highlighted fields
+show where the reviewer needs to check or confirm values before saving.*
+
 ## 2. Save prerequisite records first
 
 The same report contains earlier and later balances for one unit. The
