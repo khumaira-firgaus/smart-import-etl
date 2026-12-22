@@ -48,6 +48,15 @@ This is why the workflow separates approval from commit. A reviewer can approve 
 
 These controls address different stages of an import. Recovery resolves uncertainty about whether an operation completed. Reversal acts on an operation that has already been committed.
 
+## Explore the case study
+
+| Page | What you'll see |
+| --- | --- |
+| [Import walkthrough](docs/import-walkthrough.md) | The Excel review screen, including how Smart Import presents records with missing information or values requiring correction. |
+| [Pipeline architecture](docs/pipeline-architecture.md) | What each stage passes forward, from extracted source evidence to an approved batch that the server can revalidate. |
+| [Field mapping and validation](docs/field-mapping.md) | A sinking fund transfer example showing why a recorded transfer date and status are insufficient to infer a missing amount. |
+| [Import transaction lifecycle](docs/import-transaction-lifecycle.md) | How the planner handles prerequisite records, how the app checks an interrupted commit, and how a reviewer previews a reversal. |
+
 ## Optional runnable demo
 
 The files in this repository implement a small Python and PostgreSQL example with synthetic financial reports. The example covers CSV validation, repeat uploads, and report corrections. The OCR, dependency planning, recovery, and reversal sections above describe the broader APEX workflow.
