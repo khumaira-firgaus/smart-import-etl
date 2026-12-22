@@ -14,30 +14,32 @@ The workflow needs to answer three questions before it writes to the database:
 - Which records can be imported now, and which need a correction or a prerequisite?
 - How can a user recover an interrupted operation or reverse eligible changes after a commit?
 
-## The APEX Smart Import workflow
+## How Smart Import decides what to commit
+
+A monthly report can contain usable records alongside incomplete values
+and records that depend on earlier entries. Smart Import stages
+candidates for review, then processes approved records in batches as
+their prerequisites become available.
 
 ```mermaid
 flowchart TD
-    A["Property management report"] --> B["Document extraction and OCR"]
-    B --> C["Field mapping and source evidence"]
-    C --> D["Staging and review"]
-    D --> E["Dependency-aware batch planning"]
-    E --> F["Server validation and commit"]
+    A["Extract and map report data"] --> B["Review candidates against the source"]
+    B --> C{"Approved and eligible?"}
+    C -->|Field needs attention| D["Keep in review"]
+    D -->|After verification| B
+    C -->|Prerequisite pending| E["Queue and revalidate"]
+    E -->|After prerequisite commits| C
+    C -->|Ready| F["Server revalidation and commit"]
 ```
 
-| Stage | Engineering decision |
-| --- | --- |
-| **Extract** | Use format-specific parsers. The web OCR path uses Tesseract.js with English and Malay language data to extract text from scanned pages. |
-| **Map** | Convert extracted values into typed fields and retain available source evidence, such as a page or row reference. Flag uncertain values, including low-confidence OCR results, for review. |
-| **Review** | Check the proposed values, property scope, reporting month, and match status before a record can be selected for import. |
-| **Plan** | Separate ready, queued, and blocked records. Records that depend on an earlier change wait until that prerequisite has been saved and the dependent records can be revalidated. |
-| **Commit** | Revalidate each batch on the server using the approved selection and current record revisions. Record the outcome so it can be checked later. |
+For scanned pages, the web extractor uses Tesseract.js. Low-confidence
+values are flagged for review alongside available source evidence.
+The Excel example shows a different validation case: the source
+records a transfer date and status, but the amount still needs
+verification.
 
-### Example: Importing balances in the right order
-
-If a report contains earlier and later balances for the same unit, the later record may depend on the earlier one. The planner can admit the validated earlier balance first, then queue the later balance for another validation pass after the earlier one is saved. Independent records can continue when eligible. Records with unresolved issues stay in review.
-
-This is why the workflow separates approval from commit. A reviewer can approve the intended records, and the system can still check whether each destination is ready at the time of the write.
+[See the field-mapping example](docs/field-mapping.md) ·
+[See what each pipeline stage passes forward](docs/pipeline-architecture.md)
 
 ## Recovery and reversal
 
